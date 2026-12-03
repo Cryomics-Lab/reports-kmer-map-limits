@@ -1,0 +1,29 @@
+features,mode,queries,n,genus_acc,genome_acc
+layout + codon + amino acids,oracle,all,14994,0.9747,0.7757
+layout + codon + amino acids,oracle,missed by none,10112,0.9983,0.8108
+layout + codon + amino acids,oracle,missed by 1-8,3729,0.9659,0.7305
+layout + codon + amino acids,oracle,missed by all 9,1087,0.7856,0.609
+layout + codon + amino acids,blind,all,14994,0.9628,0.737
+layout + codon + amino acids,blind,missed by none,10112,0.9972,0.7793
+layout + codon + amino acids,blind,missed by 1-8,3729,0.945,0.6862
+layout + codon + amino acids,blind,missed by all 9,1087,0.7047,0.5189
++ COG functions,oracle,all,14994,0.9745,0.7772
++ COG functions,oracle,missed by none,10112,0.9981,0.809
++ COG functions,oracle,missed by 1-8,3729,0.9649,0.7385
++ COG functions,oracle,missed by all 9,1087,0.7893,0.6155
++ COG functions,blind,all,14994,0.9627,0.737
++ COG functions,blind,missed by none,10112,0.9977,0.7789
++ COG functions,blind,missed by 1-8,3729,0.9453,0.6929
++ COG functions,blind,missed by all 9,1087,0.6973,0.5014
++ COG functions + GC,oracle,all,14994,0.9777,0.7925
++ COG functions + GC,oracle,missed by none,10112,0.9988,0.8201
++ COG functions + GC,oracle,missed by 1-8,3729,0.9697,0.7643
++ COG functions + GC,oracle,missed by all 9,1087,0.8105,0.6348
++ COG functions + GC,blind,all,14994,0.9625,0.7363
++ COG functions + GC,blind,missed by none,10112,0.9979,0.7768
++ COG functions + GC,blind,missed by 1-8,3729,0.9464,0.6954
++ COG functions + GC,blind,missed by all 9,1087,0.69,0.5023
+none,-,all,14994,0.951,0.7043
+none,-,missed by none,10112,0.9963,0.7563
+none,-,missed by 1-8,3729,0.9295,0.6498
+none,-,missed by all 9,1087,0.6044,0.4112
