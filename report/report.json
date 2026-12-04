@@ -3,8 +3,8 @@
   "title": "How much window length and genome biology limit k-mer maps of genome fragments",
   "dek": "We simulated ideal genome fragments at 1 to 32 kb and took real ones apart gene by gene to see how far k-mer composition plus t-SNE can go in placing a fragment with its genus and its genome.",
   "summary": "Fragments drawn from each genome's own 5-mer composition keep their genus in a t-SNE map down to about 4 kb, but genome-level placement loses 7–8 points at 4 kb and about 20 at 2 kb. In real 10 kb windows, half the spread around the genome's signature beyond sampling noise follows local GC, codon and amino-acid composition, while replication-strand skew explains almost nothing. A correction learned from gene annotations recovers 3 points of genome accuracy, and up to 9 with genome-level information.",
-  "status": "draft",
-  "published": null,
+  "status": "published",
+  "published": "2026-12-04",
   "updated": null,
   "authors": [
     {"name": "R. Eric Collins", "url": "https://cryomics.org/people.html", "affil": [1]}
