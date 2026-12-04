@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- r:head -->
+<title>How much window length and genome biology limit k-mer maps of genome fragments — Cryomics Lab</title>
+<meta name="description" content="Fragments drawn from each genome&#x27;s own 5-mer composition keep their genus in a t-SNE map down to about 4 kb, but genome-level placement loses 7–8 points at 4 kb and about 20 at 2 kb. In real 10 kb windows, half the spread around the genome&#x27;s signature beyond sampling noise follows local GC, codon and amino-acid composition, while replication-strand skew explains almost nothing. A correction learned from gene annotations recovers 3 points of genome accuracy, and up to 9 with genome-level information.">
+<link rel="canonical" href="https://cryomics.org/reports/kmer-map-limits/">
+<meta name="author" content="R. Eric Collins">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How much window length and genome biology limit k-mer maps of genome fragments">
+<meta property="og:description" content="Fragments drawn from each genome&#x27;s own 5-mer composition keep their genus in a t-SNE map down to about 4 kb, but genome-level placement loses 7–8 points at 4 kb and about 20 at 2 kb. In real 10 kb windows, half the spread around the genome&#x27;s signature beyond sampling noise follows local GC, codon and amino-acid composition, while replication-strand skew explains almost nothing. A correction learned from gene annotations recovers 3 points of genome accuracy, and up to 9 with genome-level information.">
+<meta property="og:url" content="https://cryomics.org/reports/kmer-map-limits/">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261204d">
+<link rel="stylesheet" href="/assets/css/report.css?v=20261204d">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<!-- /r:head -->
+<style>
+  /* report-specific styles only; reuse report.css classes first */
+</style>
+</head>
+<body class="report">
+<!-- r:nav -->
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="/">Cryomics Lab</a>
+  <a href="/people.html">People</a>
+  <a href="/projects/">Projects</a>
+  <a href="/publications.html">Publications</a>
+  <a href="/data/">Data</a>
+  <a href="/code/">Code</a>
+  <a href="/reports/">Reports</a>
+  <a href="/outreach/">Outreach</a>
+  <a href="/photos/">Photos</a>
+  <a href="/archives/" class="hide-sm">Archive</a>
+</div></nav>
+<!-- /r:nav -->
+<main>
+<!-- r:title -->
+<header class="r-head">
+<p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
+<h1>How much window length and genome biology limit k-mer maps of genome fragments</h1>
+<p class="r-dek">We simulated ideal genome fragments at 1 to 32 kb and took real ones apart gene by gene to see how far k-mer composition plus t-SNE can go in placing a fragment with its genus and its genome.</p>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people.html">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Published</h4><p>unpublished draft</p></div><div><h4>Code &amp; data</h4><p><a href="https://github.com/Cryomics-Lab/reports-kmer-map-limits/tree/38563f92f91596067ff7b1bb860e7fa314439932">Code</a><br><a href="https://data.gtdb.ecogenomic.org/releases/release232/">GTDB release 232</a><br><a href="https://globdb.org/">GlobDB release 226 (gene and COG annotations)</a></p></div></div>
+<p class="r-ai"><strong>How this was made.</strong> Claude Opus 5.5 designed and ran the simulations and the annotation analysis, and drafted the analysis code, text and figures from the results. Reviewed for accuracy by R. Eric Collins (2026-12-04).</p>
+</header>
+<!-- /r:title -->
+
+<article class="r-body">
+  <nav class="r-toc"></nav>
+
+  <div class="r-key">
+    <h4>Key findings</h4>
+    <ul>
+      <li>Even when every fragment is drawn from its own genome's 5-mer composition, a t-SNE map places it with its genus 99% of the time at 4 kb, but only 66% of the time at 1 kb.</li>
+      <li>Genome-level placement needs more sequence: against 10 kb windows, the ideal map loses about 1 point at 8 kb, 7–8 points at 4 kb, 20 at 2 kb and 47–48 at 1 kb.</li>
+      <li>In real 10 kb windows, 59% of the spread around a genome's mean signature is sampling noise; local GC, codon and amino-acid composition explain half of the rest, and replication-strand skew explains 0.15%.</li>
+      <li>The windows that every map misplaces are pulled away by the proteins they encode: redrawing their amino acids from the genome's average raises their genus accuracy from 62% to 88%.</li>
+      <li>A linear correction from gene annotations alone raises genome accuracy by 3.3 points; with each genome's average annotation as well, by 8.8 points.</li>
+    </ul>
+  </div>
+
+  <h2 id="introduction">Introduction</h2>
+  <p>Assembled contigs and long reads can be grouped by genome without a reference because each genome has a fairly
+  constant short-word composition, its genomic signature <cite data-ref="karlin1995,teeling2004"></cite>. We use
+  this for maps of every read or contig: count canonical 5-mers in each sequence, take square roots, reduce to 128
+  principal components, and embed with t-SNE <cite data-ref="vandermaaten2008"></cite> using
+  <a href="https://github.com/rec3141/fastsne">fastsne</a>, our GPU and CPU implementation. Fragments from one
+  genome should then land together.</p>
+  <p>To measure how often they do, we cut all 199,923 species-representative genomes of GTDB release 232
+  <cite data-ref="parks2022"></cite> into 49.7 million windows of 10 kb and asked, for each window, whether most of
+  its 15 nearest neighbours come from its own genus. In the 5-mer space itself 91.0% do; in a 2D map 86.3%, and in
+  a 3D map 87.4%. A small set of windows is misplaced by every map we made, and these are already misplaced before
+  any embedding: only 19% of them have a majority of own-genus neighbours among the raw 5-mer profiles.</p>
+  <p>That leaves two questions, which this report takes in turn. First, how much is lost simply because a fragment is
+  short, even if genomes were perfectly uniform? This sets what to expect from shorter contigs and reads. Second,
+  in real genomes, what biology moves a window away from its genome's signature (GC content, codon usage,
+  replication-strand skew, the genes it carries), and could a correction based on gene annotations move it back?</p>
+
+  <h2 id="length">Window length in the ideal case</h2>
+  <p>We took a random 10% of the GTDB genomes (20,084 genomes) and replaced every window with one drawn from its own
+  genome's pooled 5-mer frequencies. In the <b>sampling only</b> version each window is a multinomial draw, so the only
+  difference from its genome is counting noise. In the <b>spread</b> version each window's frequencies first scatter
+  around the genome's as widely as that genome's real windows do (minus its 10% most atypical windows), in random
+  directions, and are then sampled. At 10 kb these two bracket what is achievable: real windows of the same genomes
+  reach 90.2% genus and 67.9% genome accuracy in a 2D map, the spread version 99.7% and 91.0%, sampling only 99.9%
+  and 93.9%. Removing each genome's 10% most atypical windows alone takes real windows to 94.0% and 72.4%.</p>
+  <p>We then redrew the same genomes at 1, 2, 4, 8, 16 and 32 kb, with as many windows per genome as it has real
+  10 kb windows, made a 2D map of each, and scored every space with the same 15-neighbour rule
+  (<a data-fig="fig-length"></a>).</p>
+
+  <figure id="fig-length" class="l-wide">
+    <div class="r-fig-ctl">
+      <label>Level <select id="len-level"><option value="genus_acc">Genus</option><option value="genome_acc">Genome (species)</option></select></label>
+      <label>Version <select id="len-version"><option value="mult">Sampling only</option><option value="dm">Spread</option></select></label>
+    </div>
+    <div class="r-legend" id="len-legend"></div>
+    <div id="len-chart"></div>
+    <figcaption>Share of 10,000 query windows whose 15 nearest neighbours are mostly from their own genus or genome,
+    by window length (log scale), for simulated windows of 20,084 GTDB genomes. Neighbours are found exactly among
+    square-root 5-mer profiles, among their first 128 or 32 principal components, or in a 2D t-SNE map. The ring at
+    10 kb is real windows of the same genomes in the 2D map. The 10 kb simulations keep each real window's k-mer
+    total; the others use a fixed total.</figcaption>
+    <details class="r-table" id="len-table"></details>
+  </figure>
+
+  <p>Genus placement is robust: in the 2D map the ideal case loses 0.1–0.2 points at 8 kb and 1.0–1.3 at 4 kb
+  against 10 kb, then 7–9 points at 2 kb and 34–35 at 1 kb. Genome placement falls sooner: about 1 point at 8 kb,
+  7–8 at 4 kb, 20 at 2 kb and 47–48 at 1 kb. Above 10 kb, the sampling-only windows keep improving (93.9% genome
+  accuracy at 10 kb, 98.4% at 32 kb) while the spread version levels off (91.0% to 94.5% in the map, and 82%
+  from 8 to 32 kb among the raw profiles), because its genome-wide scatter does not shrink with more sequence.</p>
+  <aside class="r-side">The map is not the bottleneck in the ideal case: from 4 kb up, the 2D map is within about
+  1 point of exact neighbour search at genus level.</aside>
+  <p>Short windows favour fewer dimensions. At 1 kb, 32 principal components beat 128 by 9 points of genus
+  accuracy (83.6% against 74.1%, sampling only), and square-root 4-mers beat 5-mers (73.6% against 55.7%), because
+  with about 1,000 counts spread over 512 features most of each profile is noise. For reads or contigs of a few kb,
+  a smaller PCA or shorter k-mers is worth trying.</p>
+
+  <h2 id="spread">Where the spread around a genome comes from</h2>
+  <p>For the biology we chose a smaller sample that could be annotated in full: 2,643 genomes from 540 genera,
+  150 families and 23 phyla, at least 90% complete and at most 5% contaminated, with gene calls and COG
+  annotations <cite data-ref="galperin2021"></cite> from GlobDB. 1,272 of them are complete in a single contig.
+  They give 963,843 windows of 10 kb. For each window we recorded its GC content, coding share and strand,
+  codon adaptation index (CAI) <cite data-ref="sharp1987"></cite> against the genome's ribosomal-protein genes,
+  GC at third codon positions (GC3), amino-acid composition, COG functional categories, and, for complete genomes,
+  its share of genes on the leading strand and its replichore. Neighbours are searched within this sample, so
+  accuracy is higher than in the full benchmark: genus 95.2%, genome 70.7% among the first 128 principal
+  components. Compare versions, not absolute values.</p>
+  <p>The variance of windows around their genome's mean profile (square-root 5-mer frequencies) is 0.0216, of which
+  59.0% is the sampling noise expected of any 10 kb window. We fitted the remainder linearly on each group of
+  annotation features, within genomes (<a data-fig="fig-variance"></a>).</p>
+
+  <figure id="fig-variance">
+    <div class="r-legend" id="var-legend"></div>
+    <div id="var-chart"></div>
+    <figcaption>Share of the within-genome variance beyond sampling noise explained by each group of window
+    annotations alone, and the share lost when that group is dropped from a fit of all groups (its unique share).
+    All groups together explain 50.8%. Linear least squares on genome-centred features and profiles; 963,843 windows
+    of 2,643 genomes.</figcaption>
+    <details class="r-table" id="var-table"></details>
+  </figure>
+
+  <p>GC content, codon bias and amino-acid composition each explain about 30% on their own, but mostly the same 30%:
+  local GC drives both GC3 and which amino acids are used. Only amino-acid composition carries a sizeable share of
+  its own (11.4%). Gene layout and COG functional categories explain about 4% each.</p>
+  <p><b>GC skew and replication.</b> The leading and lagging strands of bacterial chromosomes differ in composition
+  <cite data-ref="lobry1996"></cite>, and canonical k-mers cannot see this because they merge each word with its
+  reverse complement. In complete genomes, the leading-strand share and replichore explain 0.15% of the
+  within-genome variance (0.05% beyond the other features). Counting all 1,024 oriented 5-mers, with each window
+  oriented by its genes' majority strand or by the leading strand, made placement worse, not better: genome
+  accuracy 77.9% and 77.8% against 80.5% for canonical 5-mers on the same complete genomes. At 10 kb the skew is
+  real but small next to sampling noise, and doubling the features adds more noise than signal.</p>
+  <p><b>Highly expressed genes.</b> CAI on its own explains 4.4% of the within-genome variance, but only 1.0 point
+  beyond GC and amino-acid composition. The windows far from their genome are not the highly expressed ones
+  (<a data-fig="fig-distance"></a>): distance rises from 0.131 for windows of typical CAI to 0.202 for those 4
+  standard deviations above their genome's mean, but to 0.292 for those 4 below, the windows whose codon usage
+  looks foreign. Distance rises with unusual GC in both directions (0.311 at 4 below, 0.290 at 4 above).</p>
+
+  <figure id="fig-distance" class="l-wide">
+    <div class="r-legend" id="dist-legend"></div>
+    <div id="dist-chart"></div>
+    <figcaption>Distance of windows from their genome's mean profile (square-root 5-mer space), by how unusual the
+    window's CAI or GC content is for its genome (standard deviations within the genome, bins of 0.5, clipped at
+    ±4). Solid lines: median; dashed: 90th percentile. Each bin holds 800 to 226,000 windows.</figcaption>
+    <details class="r-table" id="dist-table"></details>
+  </figure>
+
+  <h2 id="rebuilt">Rebuilding genomes from their annotations</h2>
+  <p>To see which layer of a genome's sequence makes windows stray, we rebuilt every genome three ways from its own
+  annotation, each time keeping the gene order and lengths. <b>Synonymous</b>: every codon replaced by one drawn from
+  the genome's overall usage for that amino acid. <b>+ intergenic</b>: in addition, intergenic DNA redrawn from the
+  genome's order-4 Markov chain. <b>+ amino acids</b>: in addition, every amino acid redrawn from the genome's
+  amino-acid frequencies. We grouped query windows by how many of the benchmark's nine maps had misplaced them
+  (<a data-fig="fig-rebuilt"></a>).</p>
+
+  <figure id="fig-rebuilt" class="l-wide">
+    <div class="r-fig-ctl">
+      <label>Windows <select id="rb-q"><option value="missed by all 9">Misplaced by all 9 maps</option><option value="missed by 1-8">Misplaced by 1–8 maps</option><option value="missed by none">Misplaced by none</option><option value="all">All</option></select></label>
+      <label>Level <select id="rb-level"><option value="genus">Genus</option><option value="genome">Genome (species)</option></select></label>
+    </div>
+    <div class="r-legend" id="rb-legend"></div>
+    <div id="rb-chart"></div>
+    <figcaption>Distribution of query windows by how many of their 15 nearest neighbours (128 principal components)
+    come from their own genus or genome, for real windows and the three rebuilt versions. 30,000 query windows,
+    grouped by how many of nine full-benchmark maps misplaced them.</figcaption>
+    <details class="r-table" id="rb-table"></details>
+  </figure>
+
+  <p>Synonymous recoding made windows <em>harder</em> to place (genome accuracy 63.8% against 70.7%). Drawing each
+  codon independently keeps codon usage but destroys codon-pair and codon-boundary context, so that context is part
+  of the genome's 5-mer signature. Redrawing intergenic DNA recovered a little (66.0%). Redrawing the amino acids
+  recovered the rest and more (72.7%), and changed the strays most: among windows all nine maps misplaced, genus
+  accuracy rose from 62.5% for real windows to 87.7%, and genome accuracy from 43.7% to 67.1%. What pulls those
+  windows away from their genome is the protein content of the genes they carry, not noise and not codon usage.</p>
+
+  <h2 id="correction">A corrected signature from gene annotations</h2>
+  <p>If annotations predict how a window deviates, subtracting the prediction should bring it back. We fitted a
+  linear map from a window's annotation features (gene layout, CAI, GC3, amino-acid composition, optionally COG
+  categories and GC) to its deviation from its genome's mean profile, on half the genomes, and applied it to
+  windows of the other half before searching neighbours. A <b>blind</b> correction uses only the window's own
+  annotation, as a contig with genes called on it would have. An <b>oracle</b> correction also knows its genome's
+  average annotation, which a real pipeline would have to estimate from a first-pass bin
+  (<a data-fig="fig-correction"></a>).</p>
+
+  <figure id="fig-correction" class="l-wide">
+    <div class="r-fig-ctl">
+      <label>Features <select id="cr-feat"><option value="layout + codon + amino acids">Layout, codon, amino acids</option><option value="+ COG functions">+ COG categories</option><option value="+ COG functions + GC">+ COG categories, GC</option></select></label>
+      <label>Level <select id="cr-level"><option value="genus_acc">Genus</option><option value="genome_acc">Genome (species)</option></select></label>
+    </div>
+    <div class="r-legend" id="cr-legend"></div>
+    <div id="cr-chart"></div>
+    <figcaption>Neighbour-majority accuracy without correction and with blind or oracle annotation-based
+    corrections, for 14,994 query windows of held-out genomes, by how many of nine benchmark maps misplaced them
+    (128 principal components, 15 neighbours).</figcaption>
+    <details class="r-table" id="cr-table"></details>
+  </figure>
+
+  <p>The blind correction raised genus accuracy from 95.1% to 96.3% and genome accuracy from 70.4% to 73.7%;
+  among the windows all nine maps misplaced, genus accuracy rose from 60.4% to 70.5%. Adding COG categories or GC
+  changed nothing. The oracle raised genus accuracy to 97.8% and genome accuracy to 79.3% (strays 81.1%), the
+  ceiling for a bin-then-correct scheme with these features.</p>
+
+  <h2 id="discussion">Discussion</h2>
+  <p>For maps of contigs or reads, length matters mostly below 4 kb at genus level and below 8 kb at genome level,
+  and these are best-case numbers: at 10 kb, real windows of the same genomes are 10 points lower than the ideal case
+  at genus level and 23–26 points lower at genome level in the 2D map.
+  Above 10 kb, the ceiling for telling genomes apart is set by each genome's own heterogeneity rather than by
+  sequence length.</p>
+  <p>That heterogeneity is mostly what the genes are. The windows that every map misplaces carry proteins whose
+  amino-acid composition differs from their genome's, often with foreign-looking codon usage, consistent with
+  recently acquired genes. Replication-strand skew and the codon bias of highly expressed genes are real but
+  minor at this scale. An annotation-based correction recovers a useful part of the gap, and most of what it can
+  recover needs a genome-level estimate of annotation, which suggests an iterative scheme: map, bin, estimate each
+  bin's average annotation, correct, and map again. We have not tested that.</p>
+  <p><b>Limitations.</b> The simulations treat each genome as one composition with symmetric scatter; real
+  heterogeneity is structured (islands, plasmids, phage), which is why real windows do worse. The length series
+  uses a fixed k-mer total per window, while the 10 kb reference keeps each real window's total. The
+  biology sample is small next to the benchmark (2,643 against 199,923 genomes), so its accuracies are higher;
+  differences between versions are the result. The variance decomposition is linear, and the corrections are
+  linear maps; a non-linear model might recover more. Benchmark strays were defined on the full benchmark and
+  carried over to these windows by identifier.</p>
+
+  <h2 id="methods">Methods</h2>
+  <p><b>Benchmark.</b> GTDB release 232 species representatives cut into non-overlapping 10 kb windows (49,684,458
+  windows, 199,923 genomes, 37,503 genera), counted as 512 canonical 5-mers, square-root transformed, reduced to
+  128 principal components and embedded with fastsne (2D maps with <code>--h 0.25</code> and 10,000 iterations; 3D maps with
+  <code>--dims 3</code>) on the Fir cluster (Digital Research Alliance of Canada). A window is placed correctly when most of its
+  15 nearest neighbours share its genus (or genome), ties counted for it. Exact neighbours were computed for
+  10,000 random query windows.</p>
+  <p><b>Simulations.</b> <code>simgen.py</code> draws 10% of genomes (seed 3) and writes real windows, trimmed windows
+  (without each genome's 10% farthest from its mean in square-root frequency space), multinomial windows from the
+  genome's pooled 5-mer frequencies, and Dirichlet-multinomial windows whose concentration is fitted per genome so
+  that the variance of trimmed real windows is matched. <code>simlen.py</code> redraws the same genomes at L kb with
+  1000L − 4 counts per window, keeping the 10 kb concentration. Maps and scores as for the benchmark.</p>
+  <p><b>Biology.</b> Genomes from GTDB release 232 that are also in GlobDB release 226 with completeness ≥ 90%,
+  contamination ≤ 5% and ≥ 100 windows, from genera with ≥ 4 such genomes including a complete one, in families
+  with ≥ 3 such genera; up to 4 genera per family and 5 genomes per genus (complete genomes first; seed 11).
+  <code>bio_windows.py</code> computes per-window features from GlobDB gene and COG annotations (COG 2020), CAI with
+  weights from genes of ribosomal-protein COGs, origin and terminus from the minimum and maximum of cumulative GC
+  skew, and the rebuilt and oriented counts. <code>bio_eval.py</code> runs exact 15-neighbour searches for 30,000
+  query windows after square-root transform and 128-component PCA; decomposes within-genome variance with
+  expected sampling noise Σ(1 − p<sub>i</sub>)/4T per window; and fits the corrections on genomes with even
+  CRC32 of their accession, testing on the rest. <code>cai_follow.py</code> separates CAI from GC and computes the
+  distance profiles. Python 3.12 (simulations, on Fir) and 3.13 (biology) with NumPy and pandas. Code and derived data:
+  <a href="https://github.com/Cryomics-Lab/reports-kmer-map-limits">reports-kmer-map-limits</a>.</p>
+</article>
+
+<div class="r-appendix">
+  <div id="r-footnotes"></div>
+  <div id="r-references"></div>
+<!-- r:cite -->
+<h3>Citation</h3><p>R. Eric Collins (2026). How much window length and genome biology limit k-mer maps of genome fragments. <em>Cryomics Lab Reports</em>. <a href="https://cryomics.org/reports/kmer-map-limits/">https://cryomics.org/reports/kmer-map-limits/</a></p><pre>@article{collins2026kmer,
+  author = {R. Eric Collins},
+  title = {How much window length and genome biology limit k-mer maps of genome fragments},
+  journal = {Cryomics Lab Reports},
+  year = {2026},
+  url = {https://cryomics.org/reports/kmer-map-limits/}
+}</pre>
+<p>Reports are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code under the licence of its repository.</p>
+<!-- /r:cite -->
+</div>
+</main>
+
+<script type="application/json" id="r-refs">
+{
+ "karlin1995": {
+  "authors": [
+   "Karlin S",
+   "Burge C"
+  ],
+  "title": "Dinucleotide relative abundance extremes: a genomic signature",
+  "venue": "Trends in Genetics",
+  "year": 1995,
+  "doi": "10.1016/s0168-9525(00)89076-9"
+ },
+ "teeling2004": {
+  "authors": [
+   "Teeling H",
+   "Waldmann J",
+   "Lombardot T",
+   "Bauer M",
+   "Glöckner FO"
+  ],
+  "title": "TETRA: a web-service and a stand-alone program for the analysis and comparison of tetranucleotide usage patterns in DNA sequences",
+  "venue": "BMC Bioinformatics",
+  "year": 2004,
+  "doi": "10.1186/1471-2105-5-163"
+ },
+ "vandermaaten2008": {
+  "authors": [
+   "van der Maaten L",
+   "Hinton G"
+  ],
+  "title": "Visualizing data using t-SNE",
+  "venue": "Journal of Machine Learning Research",
+  "year": 2008,
+  "url": "https://jmlr.org/papers/v9/vandermaaten08a.html"
+ },
+ "parks2022": {
+  "authors": [
+   "Parks DH",
+   "Chuvochina M",
+   "Rinke C",
+   "Mussig AJ",
+   "Chaumeil PA",
+   "Hugenholtz P"
+  ],
+  "title": "GTDB: an ongoing census of bacterial and archaeal diversity through a phylogenetically consistent, rank normalized and complete genome-based taxonomy",
+  "venue": "Nucleic Acids Research",
+  "year": 2022,
+  "doi": "10.1093/nar/gkab776"
+ },
+ "galperin2021": {
+  "authors": [
+   "Galperin MY",
+   "Wolf YI",
+   "Makarova KS",
+   "Vera Alvarez R",
+   "Landsman D",
+   "Koonin EV"
+  ],
+  "title": "COG database update: focus on microbial diversity, model organisms, and widespread pathogens",
+  "venue": "Nucleic Acids Research",
+  "year": 2021,
+  "doi": "10.1093/nar/gkaa1018"
+ },
+ "sharp1987": {
+  "authors": [
+   "Sharp PM",
+   "Li WH"
+  ],
+  "title": "The codon Adaptation Index: a measure of directional synonymous codon usage bias, and its potential applications",
+  "venue": "Nucleic Acids Research",
+  "year": 1987,
+  "doi": "10.1093/nar/15.3.1281"
+ },
+ "lobry1996": {
+  "authors": [
+   "Lobry JR"
+  ],
+  "title": "Asymmetric substitution patterns in the two DNA strands of bacteria",
+  "venue": "Molecular Biology and Evolution",
+  "year": 1996,
+  "doi": "10.1093/oxfordjournals.molbev.a025626"
+ }
+}
+</script>
+<!-- r:foot -->
+<footer><div class="foot-in">
+  <div>© 2026 R. Eric Collins · Winnipeg, Manitoba</div>
+  <div>
+    <a href="https://scholar.google.com/citations?user=St9qTsMAAAAJ&hl=en">Scholar</a> ·
+    <a href="https://github.com/rec3141">GitHub</a> ·
+    <a href="https://orcid.org/0000-0002-5858-2395">ORCID</a> ·
+    <a href="https://bsky.app/profile/eric.cryomics.org">Bluesky</a> ·
+    <a href="https://bsky.app/profile/lab.cryomics.org">Lab Bluesky</a> ·
+    <a href="https://x.com/rec3141">X</a> ·
+    <a href="/photos/">Photos</a>
+    &nbsp; <button class="themed" onclick="tt()">theme</button>
+  </div>
+</div></footer>
+<script>
+function tt(){var r=document.documentElement,c=r.getAttribute('data-theme');
+var n=c==='dark'?'light':(c==='light'?'dark':(matchMedia('(prefers-color-scheme: dark)').matches?'light':'dark'));
+r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
+(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<script src="/assets/js/report.js?v=20261204d"></script>
+<!-- /r:foot -->
+<script>
+/* Figures: plain SVG. Fixed colour slots: spaces 0-3 (sqrt 5-mers, PCA 128, PCA 32, 2D map); CAI 4, GC 5;
+   variance alone 6, unique 7; rebuilt versions 0-2 (synonymous, + intergenic, + amino acids) with real windows in
+   the axis grey; corrections blind 0, oracle 1 with none in grey. */
+(function () {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const pct = v => (100 * v).toFixed(1) + "%";
+  const legend = (el, items) => { el.innerHTML = items.map(i => `<span><i style="background:${i.c}"></i>${esc(i.label)}</span>`).join(""); };
+  const GREY = () => Report.css("--axis");
+
+  /* frame: y grid + labels, x labels, x and y axis titles; returns the svg prefix */
+  function frame(W, H, m, x, y, yt, yf, xt, xf, xlab, ylab, aria) {
+    let s = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(aria)}">`;
+    s += '<g class="grid">' + yt.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${yf(v)}</text>`).join("") + "</g>";
+    s += '<g class="axis">' + xt.map(v => `<text x="${x(v)}" y="${H - m.b + 18}" text-anchor="middle">${xf(v)}</text>`).join("") +
+      `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/><text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">${esc(xlab)}</text>` +
+      `<text transform="translate(14,${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${esc(ylab)}</text></g>`;
+    return s;
+  }
+  /* direct labels at the right edge, pushed apart so they don't overlap */
+  function labels(items, lx, ybottom, gap = 13) {
+    items.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + gap);
+    const over = items.length ? items[items.length - 1].y - ybottom : 0;
+    if (over > 0) items.forEach(it => { it.y -= over; });
+    return items.map(it => `<text x="${lx}" y="${it.y + 4}" style="fill:var(--ink-soft);font-size:.75rem">${esc(it.label)}</text>`).join("");
+  }
+  const path = (pts, x, y) => pts.map((p, i) => (i ? "L" : "M") + x(p.x).toFixed(1) + "," + y(p.y).toFixed(1)).join("");
+  /* crosshair over x positions xs; html(xv) gives the tooltip */
+  function hover(el, tip, m, W, H, xs, x, html) {
+    const hit = el.querySelector(".hit"), cross = el.querySelector(".cross");
+    const at = ev => { const r = el.getBoundingClientRect(), px = ev.clientX - r.left;
+      return { xv: xs.reduce((a, b) => (Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a)), py: ev.clientY - r.top }; };
+    hit.addEventListener("mousemove", ev => { const { xv, py } = at(ev);
+      cross.setAttribute("x1", x(xv)); cross.setAttribute("x2", x(xv)); cross.setAttribute("visibility", "visible"); tip.show(html(xv), x(xv), py); });
+    hit.addEventListener("mouseleave", () => { tip.hide(); cross.setAttribute("visibility", "hidden"); });
+  }
+  const tail = (m, W, H) => `<line class="cross" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" stroke-dasharray="3 3" visibility="hidden"/>` +
+    `<rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+
+  Promise.all(["length", "variance", "distance", "rebuild", "rebuild_hist", "correction"].map(f => Report.csv(`data/${f}.csv`)))
+    .then(([len, vari, dist, rebuild, rhist, corr]) => {
+
+    /* ---- Figure: accuracy by window length ---- */
+    (function () {
+      const el = $("#len-chart"), tip = Report.tip(el);
+      const SP = [{ k: "s5", label: "sqrt 5-mers", slot: 0 }, { k: "p128", label: "PCA 128", slot: 1 }, { k: "p32", label: "PCA 32", slot: 2 }, { k: "map 2d", label: "2D map", slot: 3 }];
+      const KB = [1, 2, 4, 8, 10, 16, 32];
+      function draw() {
+        const col = $("#len-level").value, ver = $("#len-version").value;
+        const W = el.clientWidth || 640, H = 320, m = { l: 64, r: 70, t: 10, b: 40 };
+        const x = v => m.l + Math.log2(v) / 5 * (W - m.l - m.r), y = v => H - m.b - (v - 0.3) / 0.7 * (H - m.t - m.b);
+        let s = frame(W, H, m, x, y, [.3, .4, .5, .6, .7, .8, .9, 1], v => (100 * v) + "%", KB, v => v, "window length (kb, log scale)", `${col === "genus_acc" ? "genus" : "genome"} accuracy`,
+          `${col === "genus_acc" ? "Genus" : "Genome"} accuracy by window length in four spaces`);
+        const ser = SP.map(sp => ({ ...sp, pts: len.filter(r => r.version === ver && r.space === sp.k).map(r => ({ x: r.kb, y: r[col] })).sort((a, b) => a.x - b.x) }));
+        for (const se of ser) s += `<path d="${path(se.pts, x, y)}" fill="none" stroke="${Report.color(se.slot)}" stroke-width="2"/>`;
+        s += labels(ser.map(se => ({ label: se.label, y: y(se.pts[se.pts.length - 1].y) })), W - m.r + 6, H - m.b);
+        const real = len.find(r => r.version === "real" && r.space === "map 2d");
+        if (real) s += `<circle cx="${x(10)}" cy="${y(real[col])}" r="5" fill="none" stroke="${GREY()}" stroke-width="2"/>`;
+        el.innerHTML = s + tail(m, W, H);
+        hover(el, tip, m, W, H, KB, x, kb => `<b>${kb} kb</b><br>` + ser.map(se => { const p = se.pts.find(q => q.x === kb); return `${esc(se.label)}: ${p ? pct(p.y) : "—"}`; }).join("<br>") +
+          (kb === 10 && real ? `<br>real windows, 2D map: ${pct(real[col])}` : ""));
+        legend($("#len-legend"), SP.map(sp => ({ c: Report.color(sp.slot), label: sp.label })).concat([{ c: GREY(), label: "real windows (2D map, 10 kb)" }]));
+        Report.table($("#len-table"), [{ key: "version" }, { key: "kb" }, { key: "space" }, { key: "genus_acc", label: "genus", fmt: pct }, { key: "genome_acc", label: "genome", fmt: pct }],
+          len);
+      }
+      ["#len-level", "#len-version"].forEach(s => $(s).addEventListener("change", draw));
+      Report.onTheme(draw); addEventListener("resize", draw); draw();
+    })();
+
+    /* ---- Figure: variance explained, alone and unique ---- */
+    (function () {
+      const el = $("#var-chart"), tip = Report.tip(el);
+      function draw() {
+        const W = el.clientWidth || 640, rowH = 34, m = { l: W < 500 ? 176 : 196, r: 50, t: 6, b: 36 }, H = m.t + m.b + rowH * vari.length;
+        const max = 0.4, x = v => m.l + v / max * (W - m.l - m.r);
+        let s = `<svg width="${W}" height="${H}" role="img" aria-label="Share of within-genome variance beyond sampling noise explained by each annotation group">`;
+        s += '<g class="grid">' + [0, .1, .2, .3, .4].map(v => `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}"/>`).join("") + "</g>";
+        s += '<g class="axis">' + [0, .1, .2, .3, .4].map(v => `<text x="${x(v)}" y="${H - m.b + 16}" text-anchor="middle">${v * 100}%</text>`).join("") +
+          `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">share of variance beyond sampling noise</text>` +
+          `<text transform="translate(14,${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">annotation group</text></g>`;
+        vari.forEach((r, i) => {
+          const y0 = m.t + i * rowH;
+          s += `<text x="${m.l - 8}" y="${y0 + rowH / 2 + 4}" text-anchor="end" style="fill:var(--ink);font-size:.8rem">${esc(r.group)}</text>`;
+          s += `<rect x="${x(0)}" y="${y0 + 5}" width="${x(r.alone) - x(0)}" height="11" fill="${Report.color(6)}"><title>${esc(r.group)} alone: ${pct(r.alone)}</title></rect>`;
+          s += `<rect x="${x(0)}" y="${y0 + 18}" width="${Math.max(1, x(r.unique) - x(0))}" height="11" fill="${Report.color(7)}"><title>${esc(r.group)} unique: ${pct(r.unique)}</title></rect>`;
+          s += `<text x="${x(r.alone) + 4}" y="${y0 + 14}" style="fill:var(--ink-soft);font-size:.75rem">${pct(r.alone)}</text>`;
+          s += `<text x="${x(r.unique) + 4}" y="${y0 + 27}" style="fill:var(--ink-soft);font-size:.75rem">${pct(r.unique)}</text>`;
+        });
+        el.innerHTML = s + "</svg>";
+        legend($("#var-legend"), [{ c: Report.color(6), label: "alone" }, { c: Report.color(7), label: "unique (not shared with other groups)" }]);
+        Report.table($("#var-table"), [{ key: "group" }, { key: "alone", fmt: pct }, { key: "unique", fmt: pct }], vari);
+      }
+      Report.onTheme(draw); addEventListener("resize", draw); draw();
+    })();
+
+    /* ---- Figure: distance from genome mean by CAI and GC ---- */
+    (function () {
+      const el = $("#dist-chart"), tip = Report.tip(el);
+      const F = [{ k: "cai", label: "CAI", slot: 4 }, { k: "gc", label: "GC", slot: 5 }];
+      const Z = [...new Set(dist.map(r => r.z_bin))].sort((a, b) => a - b);
+      function draw() {
+        const W = el.clientWidth || 640, H = 320, m = { l: 64, r: 90, t: 10, b: 40 };
+        const x = v => m.l + (v + 4) / 8 * (W - m.l - m.r), y = v => H - m.b - v / 0.5 * (H - m.t - m.b);
+        let s = frame(W, H, m, x, y, [0, .1, .2, .3, .4, .5], v => v.toFixed(1), [-4, -3, -2, -1, 0, 1, 2, 3, 4], v => (v > 0 ? "+" : "") + String(v).replace("-", "\u2212"),
+          "window value relative to its genome (standard deviations)", "distance from genome mean",
+          "Distance from genome mean by within-genome CAI and GC");
+        const lab = [];
+        for (const f of F) {
+          const rows = dist.filter(r => r.feature === f.k).sort((a, b) => a.z_bin - b.z_bin), c = Report.color(f.slot);
+          s += `<path d="${path(rows.map(r => ({ x: r.z_bin, y: r.dist_median })), x, y)}" fill="none" stroke="${c}" stroke-width="2"/>`;
+          s += `<path d="${path(rows.map(r => ({ x: r.z_bin, y: r.dist_q90 })), x, y)}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
+          const l = rows[rows.length - 1];
+          lab.push({ label: f.label + " median", y: y(l.dist_median) }, { label: f.label + " 90th", y: y(l.dist_q90) });
+        }
+        s += labels(lab, W - m.r + 6, H - m.b);
+        el.innerHTML = s + tail(m, W, H);
+        hover(el, tip, m, W, H, Z, x, z => `<b>${(z > 0 ? "+" : "") + String(z).replace("-", "\u2212")} SD</b><br>` + F.map(f => { const r = dist.find(q => q.feature === f.k && q.z_bin === z);
+          return r ? `${f.label}: median ${r.dist_median.toFixed(3)}, 90th ${r.dist_q90.toFixed(3)} (${r.n.toLocaleString()} windows)` : ""; }).join("<br>"));
+        legend($("#dist-legend"), F.map(f => ({ c: Report.color(f.slot), label: f.label })));
+        Report.table($("#dist-table"), [{ key: "feature" }, { key: "z_bin", label: "SD" }, { key: "n", label: "windows" }, { key: "dist_median", label: "median", fmt: v => v.toFixed(3) }, { key: "dist_q90", label: "90th percentile", fmt: v => v.toFixed(3) }], dist);
+      }
+      Report.onTheme(draw); addEventListener("resize", draw); draw();
+    })();
+
+    /* ---- Figure: own-taxon neighbours of real and rebuilt windows ---- */
+    (function () {
+      const el = $("#rb-chart"), tip = Report.tip(el);
+      const V = [{ k: "real", label: "real", c: () => GREY() }, { k: "syn", label: "synonymous", c: () => Report.color(0) },
+        { k: "syn_ig", label: "+ intergenic", c: () => Report.color(1) }, { k: "aa", label: "+ amino acids", c: () => Report.color(2) }];
+      const N = Array.from({ length: 16 }, (_, i) => i);
+      function draw() {
+        const q = $("#rb-q").value, lvl = $("#rb-level").value;
+        const W = el.clientWidth || 640, H = 320, m = { l: 64, r: 16, t: 10, b: 40 };
+        const ser = V.map(v => { const rr = rhist.filter(r => r.version === v.k && r.queries === q && r.level === lvl), tot = rr.reduce((a, r) => a + r.n, 0) || 1;
+          return { ...v, pts: N.map(i => { const r = rr.find(z => z.own === i); return { x: i, y: r ? r.n / tot : 0 }; }) }; });
+        const ymax = Math.max(...ser.flatMap(s => s.pts.map(p => p.y)));
+        const top = Math.ceil(Math.sqrt(ymax) * 10) / 10;                 // square-root scale
+        const x = v => m.l + (v + 0.5) / 16 * (W - m.l - m.r), y = v => H - m.b - Math.sqrt(v) / top * (H - m.t - m.b);
+        const yt = [0, .01, .05, .1, .2, .4, .6, .8].filter(v => Math.sqrt(v) <= top);
+        let s = frame(W, H, m, x, y, yt, v => (100 * v) + "%", [0, 3, 6, 9, 12, 15], v => v, `neighbours (of 15) from the window's own ${lvl}`, "share of windows (square-root scale)",
+          `Distribution of own-${lvl} neighbours for real and rebuilt windows`);
+        const stepD = pts => pts.map((p, i) => `${i ? "L" : "M"}${(x(p.x - .5)).toFixed(1)},${y(p.y).toFixed(1)}L${x(p.x + .5).toFixed(1)},${y(p.y).toFixed(1)}`).join("");
+        for (const se of ser) s += `<path d="${stepD(se.pts)}" fill="none" stroke="${se.c()}" stroke-width="2"/>`;
+        el.innerHTML = s + tail(m, W, H);
+        hover(el, tip, m, W, H, N, x, i => `<b>${i} of 15 neighbours</b><br>` + ser.map(se => `${esc(se.label)}: ${pct(se.pts[i].y)}`).join("<br>"));
+        legend($("#rb-legend"), V.map(v => ({ c: v.c(), label: v.label })));
+        const acc = lvl === "genus" ? "genus_acc" : "genome_acc";
+        Report.table($("#rb-table"), [{ key: "version" }, { key: "subset" }, { key: "queries", label: "windows" }, { key: "n", label: "queries" }, { key: acc, label: `${lvl} accuracy`, fmt: pct }], rebuild);
+      }
+      ["#rb-q", "#rb-level"].forEach(s => $(s).addEventListener("change", draw));
+      Report.onTheme(draw); addEventListener("resize", draw); draw();
+    })();
+
+    /* ---- Figure: corrections by miss group ---- */
+    (function () {
+      const el = $("#cr-chart"), tip = Report.tip(el);
+      const G = [{ k: "all", label: "all" }, { k: "missed by none", label: "misplaced by none" }, { k: "missed by 1-8", label: "by 1–8" }, { k: "missed by all 9", label: "by all 9" }];
+      const M = [{ k: "none", label: "no correction", c: () => GREY() }, { k: "blind", label: "blind", c: () => Report.color(0) }, { k: "oracle", label: "oracle", c: () => Report.color(1) }];
+      function draw() {
+        const feat = $("#cr-feat").value, col = $("#cr-level").value;
+        const W = el.clientWidth || 640, H = 300, m = { l: 64, r: 16, t: 10, b: 40 };
+        const gw = (W - m.l - m.r) / G.length, bw = Math.min(28, gw / 4.5);
+        const x = i => m.l + gw * (i + 0.5), y = v => H - m.b - v * (H - m.t - m.b);
+        let s = frame(W, H, m, x, y, [0, .25, .5, .75, 1], v => (100 * v) + "%", [0, 1, 2, 3], i => G[i].label, "query windows, by how many of the 9 maps misplaced them", `${col === "genus_acc" ? "genus" : "genome"} accuracy`, "Accuracy with and without annotation-based correction");
+        const get = (mk, g) => corr.find(r => r.queries === g && (mk === "none" ? r.features === "none" : r.features === feat && r.mode === mk));
+        G.forEach((g, i) => M.forEach((mk, j) => { const r = get(mk.k, g.k); if (!r) return;
+          const bx = x(i) + (j - 1.5) * (bw + 3);
+          s += `<rect x="${bx}" y="${y(r[col])}" width="${bw}" height="${y(0) - y(r[col])}" fill="${mk.c()}"/>`; }));
+        s += `<rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+        el.innerHTML = s;
+        el.querySelector(".hit").addEventListener("mousemove", ev => { const r0 = el.getBoundingClientRect(), i = Math.max(0, Math.min(G.length - 1, Math.floor((ev.clientX - r0.left - m.l) / gw)));
+          tip.show(`<b>${G[i].label}</b><br>` + M.map(mk => { const r = get(mk.k, G[i].k); return `${mk.label}: ${r ? pct(r[col]) : "—"}`; }).join("<br>"), x(i), ev.clientY - r0.top); });
+        el.querySelector(".hit").addEventListener("mouseleave", () => tip.hide());
+        legend($("#cr-legend"), M.map(mk => ({ c: mk.c(), label: mk.label })));
+        Report.table($("#cr-table"), [{ key: "features" }, { key: "mode" }, { key: "queries", label: "windows" }, { key: "n", label: "queries" }, { key: "genus_acc", label: "genus", fmt: pct }, { key: "genome_acc", label: "genome", fmt: pct }], corr);
+      }
+      ["#cr-feat", "#cr-level"].forEach(s => $(s).addEventListener("change", draw));
+      Report.onTheme(draw); addEventListener("resize", draw); draw();
+    })();
+  });
+})();
+</script>
+</body></html>

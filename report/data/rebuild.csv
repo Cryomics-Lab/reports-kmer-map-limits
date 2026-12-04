@@ -1,0 +1,37 @@
+version,subset,queries,n,genus_acc,genome_acc
+real,all,all,30000,0.9521,0.7074
+real,all,missed by none,20051,0.9957,0.7601
+real,all,missed by 1-8,7631,0.9292,0.647
+real,all,missed by all 9,2126,0.6246,0.4365
+real,complete,all,30000,0.9522,0.8048
+real,complete,missed by none,20952,0.9955,0.8463
+real,complete,missed by 1-8,7109,0.9205,0.7621
+real,complete,missed by all 9,1938,0.6001,0.5124
+real_nopca,all,all,30000,0.9531,0.7014
+real_nopca,all,missed by none,20051,0.9964,0.7519
+real_nopca,all,missed by 1-8,7631,0.9299,0.6455
+real_nopca,all,missed by all 9,2126,0.6298,0.4327
+syn,all,all,30000,0.9084,0.6379
+syn,all,missed by none,20051,0.9592,0.6843
+syn,all,missed by 1-8,7631,0.846,0.566
+syn,all,missed by all 9,2126,0.6486,0.4605
+syn_ig,all,all,30000,0.9156,0.6598
+syn_ig,all,missed by none,20051,0.9584,0.6997
+syn_ig,all,missed by 1-8,7631,0.8538,0.5932
+syn_ig,all,missed by all 9,2126,0.7314,0.5183
+aa,all,all,30000,0.9399,0.7272
+aa,all,missed by none,20051,0.9659,0.7519
+aa,all,missed by 1-8,7631,0.8891,0.6778
+aa,all,missed by all 9,2126,0.8768,0.6707
+gene1024,all,all,30000,0.9393,0.676
+gene1024,all,missed by none,20051,0.9926,0.7357
+gene1024,all,missed by 1-8,7631,0.8995,0.6025
+gene1024,all,missed by all 9,2126,0.58,0.3829
+gene1024,complete,all,30000,0.9394,0.7787
+gene1024,complete,missed by none,20952,0.9912,0.8258
+gene1024,complete,missed by 1-8,7109,0.8908,0.7257
+gene1024,complete,missed by all 9,1938,0.5583,0.4644
+lead1024,complete,all,30000,0.939,0.7782
+lead1024,complete,missed by none,20952,0.9905,0.8238
+lead1024,complete,missed by 1-8,7109,0.8908,0.7282
+lead1024,complete,missed by all 9,1938,0.5593,0.4675

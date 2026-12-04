@@ -1,0 +1,28 @@
+{
+  "slug": "kmer-map-limits",
+  "title": "How much window length and genome biology limit k-mer maps of genome fragments",
+  "dek": "We simulated ideal genome fragments at 1 to 32 kb and took real ones apart gene by gene to see how far k-mer composition plus t-SNE can go in placing a fragment with its genus and its genome.",
+  "summary": "Fragments drawn from each genome's own 5-mer composition keep their genus in a t-SNE map down to about 4 kb, but genome-level placement loses 7–8 points at 4 kb and about 20 at 2 kb. In real 10 kb windows, half the spread around the genome's signature beyond sampling noise follows local GC, codon and amino-acid composition, while replication-strand skew explains almost nothing. A correction learned from gene annotations recovers 3 points of genome accuracy, and up to 9 with genome-level information.",
+  "status": "draft",
+  "published": null,
+  "updated": null,
+  "authors": [
+    {"name": "R. Eric Collins", "url": "https://cryomics.org/people.html", "affil": [1]}
+  ],
+  "affiliations": ["Cryomics Lab, University of Manitoba"],
+  "ai": {
+    "tools": ["Claude Opus 5.5"],
+    "role": "designed and ran the simulations and the annotation analysis, and drafted the analysis code, text and figures from the results",
+    "reviewed_by": ["R. Eric Collins"],
+    "reviewed": "2026-12-04"
+  },
+  "code": "https://github.com/Cryomics-Lab/reports-kmer-map-limits/tree/38563f92f91596067ff7b1bb860e7fa314439932",
+  "data": [
+    {"label": "GTDB release 232", "url": "https://data.gtdb.ecogenomic.org/releases/release232/"},
+    {"label": "GlobDB release 226 (gene and COG annotations)", "url": "https://globdb.org/"}
+  ],
+  "doi": null,
+  "thumbnail": null,
+  "tags": ["k-mers", "t-SNE", "binning", "GTDB", "methods"],
+  "changelog": []
+}

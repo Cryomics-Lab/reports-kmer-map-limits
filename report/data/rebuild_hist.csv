@@ -1,0 +1,513 @@
+version,queries,level,own,n
+real,all,genus,0,187
+real,all,genus,1,277
+real,all,genus,2,307
+real,all,genus,3,277
+real,all,genus,4,325
+real,all,genus,5,346
+real,all,genus,6,375
+real,all,genus,7,384
+real,all,genus,8,402
+real,all,genus,9,461
+real,all,genus,10,577
+real,all,genus,11,693
+real,all,genus,12,791
+real,all,genus,13,1206
+real,all,genus,14,2127
+real,all,genus,15,21265
+real,all,genome,0,999
+real,all,genome,1,1424
+real,all,genome,2,1626
+real,all,genome,3,1797
+real,all,genome,4,1902
+real,all,genome,5,1931
+real,all,genome,6,1824
+real,all,genome,7,1794
+real,all,genome,8,1529
+real,all,genome,9,1389
+real,all,genome,10,1296
+real,all,genome,11,1244
+real,all,genome,12,1278
+real,all,genome,13,1294
+real,all,genome,14,1784
+real,all,genome,15,6889
+real,missed by none,genus,0,1
+real,missed by none,genus,1,1
+real,missed by none,genus,2,12
+real,missed by none,genus,3,17
+real,missed by none,genus,4,17
+real,missed by none,genus,5,31
+real,missed by none,genus,6,46
+real,missed by none,genus,7,50
+real,missed by none,genus,8,69
+real,missed by none,genus,9,96
+real,missed by none,genus,10,153
+real,missed by none,genus,11,202
+real,missed by none,genus,12,256
+real,missed by none,genus,13,475
+real,missed by none,genus,14,977
+real,missed by none,genus,15,17648
+real,missed by none,genome,0,185
+real,missed by none,genome,1,438
+real,missed by none,genome,2,708
+real,missed by none,genome,3,957
+real,missed by none,genome,4,1178
+real,missed by none,genome,5,1230
+real,missed by none,genome,6,1221
+real,missed by none,genome,7,1263
+real,missed by none,genome,8,1084
+real,missed by none,genome,9,959
+real,missed by none,genome,10,878
+real,missed by none,genome,11,893
+real,missed by none,genome,12,917
+real,missed by none,genome,13,928
+real,missed by none,genome,14,1307
+real,missed by none,genome,15,5905
+real,missed by 1-8,genus,0,34
+real,missed by 1-8,genus,1,71
+real,missed by 1-8,genus,2,105
+real,missed by 1-8,genus,3,109
+real,missed by 1-8,genus,4,153
+real,missed by 1-8,genus,5,178
+real,missed by 1-8,genus,6,202
+real,missed by 1-8,genus,7,218
+real,missed by 1-8,genus,8,213
+real,missed by 1-8,genus,9,258
+real,missed by 1-8,genus,10,316
+real,missed by 1-8,genus,11,384
+real,missed by 1-8,genus,12,430
+real,missed by 1-8,genus,13,619
+real,missed by 1-8,genus,14,1018
+real,missed by 1-8,genus,15,3323
+real,missed by 1-8,genome,0,368
+real,missed by 1-8,genome,1,583
+real,missed by 1-8,genome,2,635
+real,missed by 1-8,genome,3,644
+real,missed by 1-8,genome,4,552
+real,missed by 1-8,genome,5,560
+real,missed by 1-8,genome,6,492
+real,missed by 1-8,genome,7,432
+real,missed by 1-8,genome,8,382
+real,missed by 1-8,genome,9,363
+real,missed by 1-8,genome,10,348
+real,missed by 1-8,genome,11,298
+real,missed by 1-8,genome,12,311
+real,missed by 1-8,genome,13,328
+real,missed by 1-8,genome,14,437
+real,missed by 1-8,genome,15,898
+real,missed by all 9,genus,0,147
+real,missed by all 9,genus,1,204
+real,missed by all 9,genus,2,188
+real,missed by all 9,genus,3,148
+real,missed by all 9,genus,4,154
+real,missed by all 9,genus,5,136
+real,missed by all 9,genus,6,124
+real,missed by all 9,genus,7,114
+real,missed by all 9,genus,8,117
+real,missed by all 9,genus,9,105
+real,missed by all 9,genus,10,104
+real,missed by all 9,genus,11,105
+real,missed by all 9,genus,12,97
+real,missed by all 9,genus,13,105
+real,missed by all 9,genus,14,113
+real,missed by all 9,genus,15,165
+real,missed by all 9,genome,0,434
+real,missed by all 9,genome,1,395
+real,missed by all 9,genome,2,270
+real,missed by all 9,genome,3,184
+real,missed by all 9,genome,4,151
+real,missed by all 9,genome,5,127
+real,missed by all 9,genome,6,101
+real,missed by all 9,genome,7,89
+real,missed by all 9,genome,8,55
+real,missed by all 9,genome,9,60
+real,missed by all 9,genome,10,66
+real,missed by all 9,genome,11,49
+real,missed by all 9,genome,12,46
+real,missed by all 9,genome,13,33
+real,missed by all 9,genome,14,28
+real,missed by all 9,genome,15,38
+syn,all,genus,0,207
+syn,all,genus,1,398
+syn,all,genus,2,546
+syn,all,genus,3,648
+syn,all,genus,4,788
+syn,all,genus,5,921
+syn,all,genus,6,992
+syn,all,genus,7,1165
+syn,all,genus,8,1297
+syn,all,genus,9,1345
+syn,all,genus,10,1487
+syn,all,genus,11,1653
+syn,all,genus,12,1951
+syn,all,genus,13,2400
+syn,all,genus,14,3571
+syn,all,genus,15,10631
+syn,all,genome,0,1369
+syn,all,genome,1,2155
+syn,all,genome,2,2639
+syn,all,genome,3,2759
+syn,all,genome,4,2773
+syn,all,genome,5,2621
+syn,all,genome,6,2330
+syn,all,genome,7,2023
+syn,all,genome,8,1776
+syn,all,genome,9,1522
+syn,all,genome,10,1282
+syn,all,genome,11,1122
+syn,all,genome,12,1072
+syn,all,genome,13,1124
+syn,all,genome,14,1178
+syn,all,genome,15,2255
+syn,missed by none,genus,0,23
+syn,missed by none,genus,1,64
+syn,missed by none,genus,2,137
+syn,missed by none,genus,3,196
+syn,missed by none,genus,4,225
+syn,missed by none,genus,5,329
+syn,missed by none,genus,6,403
+syn,missed by none,genus,7,483
+syn,missed by none,genus,8,610
+syn,missed by none,genus,9,659
+syn,missed by none,genus,10,869
+syn,missed by none,genus,11,1021
+syn,missed by none,genus,12,1274
+syn,missed by none,genus,13,1702
+syn,missed by none,genus,14,2772
+syn,missed by none,genus,15,9284
+syn,missed by none,genome,0,402
+syn,missed by none,genome,1,887
+syn,missed by none,genome,2,1388
+syn,missed by none,genome,3,1615
+syn,missed by none,genome,4,1796
+syn,missed by none,genome,5,1766
+syn,missed by none,genome,6,1669
+syn,missed by none,genome,7,1477
+syn,missed by none,genome,8,1329
+syn,missed by none,genome,9,1139
+syn,missed by none,genome,10,963
+syn,missed by none,genome,11,876
+syn,missed by none,genome,12,865
+syn,missed by none,genome,13,905
+syn,missed by none,genome,14,989
+syn,missed by none,genome,15,1985
+syn,missed by 1-8,genus,0,75
+syn,missed by 1-8,genus,1,172
+syn,missed by 1-8,genus,2,232
+syn,missed by 1-8,genus,3,286
+syn,missed by 1-8,genus,4,374
+syn,missed by 1-8,genus,5,434
+syn,missed by 1-8,genus,6,437
+syn,missed by 1-8,genus,7,547
+syn,missed by 1-8,genus,8,551
+syn,missed by 1-8,genus,9,545
+syn,missed by 1-8,genus,10,508
+syn,missed by 1-8,genus,11,509
+syn,missed by 1-8,genus,12,550
+syn,missed by 1-8,genus,13,604
+syn,missed by 1-8,genus,14,678
+syn,missed by 1-8,genus,15,1129
+syn,missed by 1-8,genome,0,584
+syn,missed by 1-8,genome,1,922
+syn,missed by 1-8,genome,2,944
+syn,missed by 1-8,genome,3,878
+syn,missed by 1-8,genome,4,747
+syn,missed by 1-8,genome,5,675
+syn,missed by 1-8,genome,6,552
+syn,missed by 1-8,genome,7,432
+syn,missed by 1-8,genome,8,375
+syn,missed by 1-8,genome,9,307
+syn,missed by 1-8,genome,10,267
+syn,missed by 1-8,genome,11,207
+syn,missed by 1-8,genome,12,179
+syn,missed by 1-8,genome,13,178
+syn,missed by 1-8,genome,14,159
+syn,missed by 1-8,genome,15,225
+syn,missed by all 9,genus,0,109
+syn,missed by all 9,genus,1,160
+syn,missed by all 9,genus,2,176
+syn,missed by all 9,genus,3,166
+syn,missed by all 9,genus,4,184
+syn,missed by all 9,genus,5,150
+syn,missed by all 9,genus,6,144
+syn,missed by all 9,genus,7,126
+syn,missed by all 9,genus,8,128
+syn,missed by all 9,genus,9,133
+syn,missed by all 9,genus,10,99
+syn,missed by all 9,genus,11,112
+syn,missed by all 9,genus,12,116
+syn,missed by all 9,genus,13,86
+syn,missed by all 9,genus,14,94
+syn,missed by all 9,genus,15,143
+syn,missed by all 9,genome,0,376
+syn,missed by all 9,genome,1,336
+syn,missed by all 9,genome,2,287
+syn,missed by all 9,genome,3,247
+syn,missed by all 9,genome,4,210
+syn,missed by all 9,genome,5,163
+syn,missed by all 9,genome,6,99
+syn,missed by all 9,genome,7,105
+syn,missed by all 9,genome,8,61
+syn,missed by all 9,genome,9,68
+syn,missed by all 9,genome,10,44
+syn,missed by all 9,genome,11,32
+syn,missed by all 9,genome,12,22
+syn,missed by all 9,genome,13,32
+syn,missed by all 9,genome,14,19
+syn,missed by all 9,genome,15,25
+syn_ig,all,genus,0,149
+syn_ig,all,genus,1,325
+syn_ig,all,genus,2,468
+syn_ig,all,genus,3,591
+syn_ig,all,genus,4,767
+syn_ig,all,genus,5,854
+syn_ig,all,genus,6,1033
+syn_ig,all,genus,7,1135
+syn_ig,all,genus,8,1239
+syn_ig,all,genus,9,1355
+syn_ig,all,genus,10,1435
+syn_ig,all,genus,11,1626
+syn_ig,all,genus,12,1980
+syn_ig,all,genus,13,2435
+syn_ig,all,genus,14,3527
+syn_ig,all,genus,15,11081
+syn_ig,all,genome,0,1146
+syn_ig,all,genome,1,1910
+syn_ig,all,genome,2,2443
+syn_ig,all,genome,3,2725
+syn_ig,all,genome,4,2741
+syn_ig,all,genome,5,2688
+syn_ig,all,genome,6,2394
+syn_ig,all,genome,7,2104
+syn_ig,all,genome,8,1831
+syn_ig,all,genome,9,1573
+syn_ig,all,genome,10,1391
+syn_ig,all,genome,11,1251
+syn_ig,all,genome,12,1094
+syn_ig,all,genome,13,1091
+syn_ig,all,genome,14,1271
+syn_ig,all,genome,15,2347
+syn_ig,missed by none,genus,0,30
+syn_ig,missed by none,genus,1,77
+syn_ig,missed by none,genus,2,132
+syn_ig,missed by none,genus,3,166
+syn_ig,missed by none,genus,4,245
+syn_ig,missed by none,genus,5,308
+syn_ig,missed by none,genus,6,423
+syn_ig,missed by none,genus,7,513
+syn_ig,missed by none,genus,8,584
+syn_ig,missed by none,genus,9,700
+syn_ig,missed by none,genus,10,813
+syn_ig,missed by none,genus,11,1004
+syn_ig,missed by none,genus,12,1260
+syn_ig,missed by none,genus,13,1709
+syn_ig,missed by none,genus,14,2675
+syn_ig,missed by none,genus,15,9412
+syn_ig,missed by none,genome,0,374
+syn_ig,missed by none,genome,1,807
+syn_ig,missed by none,genome,2,1234
+syn_ig,missed by none,genome,3,1608
+syn_ig,missed by none,genome,4,1775
+syn_ig,missed by none,genome,5,1816
+syn_ig,missed by none,genome,6,1676
+syn_ig,missed by none,genome,7,1523
+syn_ig,missed by none,genome,8,1332
+syn_ig,missed by none,genome,9,1142
+syn_ig,missed by none,genome,10,1062
+syn_ig,missed by none,genome,11,955
+syn_ig,missed by none,genome,12,833
+syn_ig,missed by none,genome,13,861
+syn_ig,missed by none,genome,14,1048
+syn_ig,missed by none,genome,15,2005
+syn_ig,missed by 1-8,genus,0,59
+syn_ig,missed by 1-8,genus,1,145
+syn_ig,missed by 1-8,genus,2,208
+syn_ig,missed by 1-8,genus,3,287
+syn_ig,missed by 1-8,genus,4,365
+syn_ig,missed by 1-8,genus,5,388
+syn_ig,missed by 1-8,genus,6,448
+syn_ig,missed by 1-8,genus,7,478
+syn_ig,missed by 1-8,genus,8,520
+syn_ig,missed by 1-8,genus,9,515
+syn_ig,missed by 1-8,genus,10,486
+syn_ig,missed by 1-8,genus,11,508
+syn_ig,missed by 1-8,genus,12,581
+syn_ig,missed by 1-8,genus,13,588
+syn_ig,missed by 1-8,genus,14,697
+syn_ig,missed by 1-8,genus,15,1358
+syn_ig,missed by 1-8,genome,0,514
+syn_ig,missed by 1-8,genome,1,778
+syn_ig,missed by 1-8,genome,2,913
+syn_ig,missed by 1-8,genome,3,852
+syn_ig,missed by 1-8,genome,4,780
+syn_ig,missed by 1-8,genome,5,664
+syn_ig,missed by 1-8,genome,6,573
+syn_ig,missed by 1-8,genome,7,459
+syn_ig,missed by 1-8,genome,8,398
+syn_ig,missed by 1-8,genome,9,343
+syn_ig,missed by 1-8,genome,10,278
+syn_ig,missed by 1-8,genome,11,230
+syn_ig,missed by 1-8,genome,12,210
+syn_ig,missed by 1-8,genome,13,183
+syn_ig,missed by 1-8,genome,14,185
+syn_ig,missed by 1-8,genome,15,271
+syn_ig,missed by all 9,genus,0,58
+syn_ig,missed by all 9,genus,1,102
+syn_ig,missed by all 9,genus,2,127
+syn_ig,missed by all 9,genus,3,135
+syn_ig,missed by all 9,genus,4,152
+syn_ig,missed by all 9,genus,5,157
+syn_ig,missed by all 9,genus,6,158
+syn_ig,missed by all 9,genus,7,135
+syn_ig,missed by all 9,genus,8,129
+syn_ig,missed by all 9,genus,9,130
+syn_ig,missed by all 9,genus,10,129
+syn_ig,missed by all 9,genus,11,103
+syn_ig,missed by all 9,genus,12,128
+syn_ig,missed by all 9,genus,13,122
+syn_ig,missed by all 9,genus,14,139
+syn_ig,missed by all 9,genus,15,222
+syn_ig,missed by all 9,genome,0,250
+syn_ig,missed by all 9,genome,1,318
+syn_ig,missed by all 9,genome,2,285
+syn_ig,missed by all 9,genome,3,254
+syn_ig,missed by all 9,genome,4,169
+syn_ig,missed by all 9,genome,5,186
+syn_ig,missed by all 9,genome,6,125
+syn_ig,missed by all 9,genome,7,110
+syn_ig,missed by all 9,genome,8,86
+syn_ig,missed by all 9,genome,9,81
+syn_ig,missed by all 9,genome,10,47
+syn_ig,missed by all 9,genome,11,58
+syn_ig,missed by all 9,genome,12,47
+syn_ig,missed by all 9,genome,13,35
+syn_ig,missed by all 9,genome,14,33
+syn_ig,missed by all 9,genome,15,42
+aa,all,genus,0,94
+aa,all,genus,1,181
+aa,all,genus,2,283
+aa,all,genus,3,418
+aa,all,genus,4,535
+aa,all,genus,5,694
+aa,all,genus,6,753
+aa,all,genus,7,910
+aa,all,genus,8,1088
+aa,all,genus,9,1243
+aa,all,genus,10,1379
+aa,all,genus,11,1655
+aa,all,genus,12,2037
+aa,all,genus,13,2605
+aa,all,genus,14,3871
+aa,all,genus,15,12254
+aa,all,genome,0,590
+aa,all,genome,1,1207
+aa,all,genome,2,1834
+aa,all,genome,3,2280
+aa,all,genome,4,2488
+aa,all,genome,5,2424
+aa,all,genome,6,2343
+aa,all,genome,7,2159
+aa,all,genome,8,2077
+aa,all,genome,9,1752
+aa,all,genome,10,1562
+aa,all,genome,11,1546
+aa,all,genome,12,1386
+aa,all,genome,13,1426
+aa,all,genome,14,1624
+aa,all,genome,15,3302
+aa,missed by none,genus,0,31
+aa,missed by none,genus,1,50
+aa,missed by none,genus,2,110
+aa,missed by none,genus,3,146
+aa,missed by none,genus,4,201
+aa,missed by none,genus,5,275
+aa,missed by none,genus,6,330
+aa,missed by none,genus,7,437
+aa,missed by none,genus,8,527
+aa,missed by none,genus,9,643
+aa,missed by none,genus,10,748
+aa,missed by none,genus,11,977
+aa,missed by none,genus,12,1244
+aa,missed by none,genus,13,1730
+aa,missed by none,genus,14,2752
+aa,missed by none,genus,15,9850
+aa,missed by none,genome,0,221
+aa,missed by none,genome,1,550
+aa,missed by none,genome,2,934
+aa,missed by none,genome,3,1350
+aa,missed by none,genome,4,1538
+aa,missed by none,genome,5,1590
+aa,missed by none,genome,6,1557
+aa,missed by none,genome,7,1466
+aa,missed by none,genome,8,1440
+aa,missed by none,genome,9,1237
+aa,missed by none,genome,10,1135
+aa,missed by none,genome,11,1109
+aa,missed by none,genome,12,1027
+aa,missed by none,genome,13,1050
+aa,missed by none,genome,14,1217
+aa,missed by none,genome,15,2630
+aa,missed by 1-8,genus,0,42
+aa,missed by 1-8,genus,1,106
+aa,missed by 1-8,genus,2,131
+aa,missed by 1-8,genus,3,206
+aa,missed by 1-8,genus,4,252
+aa,missed by 1-8,genus,5,313
+aa,missed by 1-8,genus,6,295
+aa,missed by 1-8,genus,7,368
+aa,missed by 1-8,genus,8,424
+aa,missed by 1-8,genus,9,470
+aa,missed by 1-8,genus,10,474
+aa,missed by 1-8,genus,11,543
+aa,missed by 1-8,genus,12,624
+aa,missed by 1-8,genus,13,666
+aa,missed by 1-8,genus,14,879
+aa,missed by 1-8,genus,15,1838
+aa,missed by 1-8,genome,0,282
+aa,missed by 1-8,genome,1,498
+aa,missed by 1-8,genome,2,689
+aa,missed by 1-8,genome,3,697
+aa,missed by 1-8,genome,4,742
+aa,missed by 1-8,genome,5,645
+aa,missed by 1-8,genome,6,602
+aa,missed by 1-8,genome,7,543
+aa,missed by 1-8,genome,8,485
+aa,missed by 1-8,genome,9,374
+aa,missed by 1-8,genome,10,332
+aa,missed by 1-8,genome,11,344
+aa,missed by 1-8,genome,12,284
+aa,missed by 1-8,genome,13,286
+aa,missed by 1-8,genome,14,317
+aa,missed by 1-8,genome,15,511
+aa,missed by all 9,genus,0,20
+aa,missed by all 9,genus,1,24
+aa,missed by all 9,genus,2,41
+aa,missed by all 9,genus,3,64
+aa,missed by all 9,genus,4,78
+aa,missed by all 9,genus,5,100
+aa,missed by all 9,genus,6,122
+aa,missed by all 9,genus,7,101
+aa,missed by all 9,genus,8,131
+aa,missed by all 9,genus,9,126
+aa,missed by all 9,genus,10,148
+aa,missed by all 9,genus,11,129
+aa,missed by all 9,genus,12,158
+aa,missed by all 9,genus,13,196
+aa,missed by all 9,genus,14,216
+aa,missed by all 9,genus,15,472
+aa,missed by all 9,genome,0,84
+aa,missed by all 9,genome,1,150
+aa,missed by all 9,genome,2,199
+aa,missed by all 9,genome,3,226
+aa,missed by all 9,genome,4,196
+aa,missed by all 9,genome,5,175
+aa,missed by all 9,genome,6,163
+aa,missed by all 9,genome,7,139
+aa,missed by all 9,genome,8,135
+aa,missed by all 9,genome,9,133
+aa,missed by all 9,genome,10,85
+aa,missed by all 9,genome,11,84
+aa,missed by all 9,genome,12,67
+aa,missed by all 9,genome,13,81
+aa,missed by all 9,genome,14,80
+aa,missed by all 9,genome,15,129
